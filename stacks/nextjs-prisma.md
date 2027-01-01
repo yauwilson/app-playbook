@@ -165,6 +165,7 @@ npm run db:reset         # wipe the local database and re-seed
 - **Next.js 16 renamed `middleware.ts` to `proxy.ts`,** exporting `proxy` instead of `middleware`. The old name still runs but is deprecated; the build lists it as "Proxy (Middleware)".
 - **The middleware redirects signed-out API calls to `/login` (307) before the route runs**, so a client expecting 401 gets HTML. Either exclude those routes from the matcher and return 401 in the route, or treat a redirect as "signed out". In tests, use `maxRedirects: 0`.
 - **Server Actions reject bodies over 1 MB by default**, so sending a file's contents (a CSV import) to an action fails on bigger files with a vague error. Raise `experimental.serverActions.bodySizeLimit` in `next.config.ts`, and cap the size in the action's zod schema too.
+- **A command-line script (tsx) that reuses the data layer fails on `import "server-only"`.** `--conditions react-server` gets past it but breaks anything importing `next/navigation`. Map `server-only` to an empty file with a small `--require` hook instead (override `Module._resolveFilename` for that one request).
 - **The service worker only runs in production builds.** Add an opt-in flag (e.g. `NEXT_PUBLIC_ENABLE_SW=1`) to test it under `next dev`, and run e2e against `next start`.
 
 **Prisma**
@@ -178,6 +179,7 @@ npm run db:reset         # wipe the local database and re-seed
 - **The `DATABASE_URL="${DATABASE_URL_UNPOOLED:-$DATABASE_URL}"` swap only works where the variables are in the shell** (Vercel, CI). Locally they live in `.env`, which the shell never reads, so the swap sets `DATABASE_URL` to an empty string and Prisma fails. Keep it in `vercel-build` only, or use `directUrl`.
   *Example (Finance Tracker):* `db:setup` failed locally with the swap and worked once the datasource had `directUrl`.
 - **pnpm 10 skips dependency install scripts unless allowed,** so Prisma's engines and `@sentry/cli` don't set themselves up. List `@prisma/client`, `@prisma/engines`, `prisma`, `esbuild` and `@sentry/cli` under `onlyBuiltDependencies` in `pnpm-workspace.yaml`.
+- **`prisma migrate reset` refuses to run when an AI agent invokes it** (it asks for the person's consent). For throwaway dry runs and test data, create a fresh database and `migrate deploy` into it instead.
 - **Triggers, partial indexes and seed rows aren't in `schema.prisma`.** Add them by hand to the generated `migration.sql`; the drift check ignores them, so cover them with a test.
 
 **Neon / Vercel**
