@@ -273,7 +273,7 @@ Model the data with security built in. Every rule here is enforced by the databa
   - Store a calendar date (a posting date, a due date) in a date-only column, not as a midnight instant, or it can shift a day when read in another zone.
     *Example (Finance Tracker):* the old app saved some dates as UTC midnight and others as local midnight, so its migration has to repair them.
   - When importing from an old system, a timestamp at exactly midnight UTC is usually a calendar date stored as an instant: keep its UTC date. Convert only real instants (any other time) to a date in the `<resource>`'s zone. Check the time-of-day spread of each old date column first.
-    *Example (Finance Tracker):* reading every old cash date in Toronto would have moved 14,000 rows a day earlier.
+    *Example (Finance Tracker):* reading every old cash date in local time would have moved each one a day earlier.
 - **Money:**
   - Exact decimals (never floats) with a currency code.
   - Quantities (shares, crypto units) are exact decimals too, with enough places: crypto needs up to 18.
