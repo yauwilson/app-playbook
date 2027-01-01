@@ -277,6 +277,8 @@ Model the data with security built in. Every rule here is enforced by the databa
   - Quantities (shares, crypto units) are exact decimals too, with enough places: crypto needs up to 18.
   - Total per currency, and never guess exchange rates.
   - Splits are cent-exact, with minimal settle-up transfers.
+  - When a known figure corrects a running balance (a statement balance, an appraisal), store it as a dated checkpoint and work out the balance as the latest checkpoint on or before the day plus the movements after it. Don't write an adjusting entry: history before the checkpoint stays as it was, reports get no made-up movement, and removing the checkpoint puts everything back.
+    *Example (Finance Tracker):* a car, a loan and an investment account take typed-in values; net worth on any past day uses the value in force then.
 
 ### 3.8 Tokens and links
 
