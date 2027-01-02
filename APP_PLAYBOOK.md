@@ -283,6 +283,8 @@ Model the data with security built in. Every rule here is enforced by the databa
 - Tokens are random and unguessable (UUIDv4 or better).
 - Invite links are single-use, expire (default 14 days) and can be revoked.
 - Only follow `?next=` style redirects to same-origin paths. For native apps, use universal links / app links, not custom schemes, for anything sensitive.
+- **A client that isn't a signed-in page** (a browser extension, a script, a device) gets its own key per device: prefixed so a leaked one is easy to spot, stored only as a hash, shown once, revocable on its own, and tied to a member of the `<resource>`, so it stops when they leave. It only reaches the routes it needs. Those routes take `Authorization: Bearer` and no cookie, so allowing any origin (CORS `*`) is safe, and they're excluded from the sign-in redirect.
+  *Example (Finance Tracker):* the bank helper extension sends CSVs with a per-browser key that the household's Bank helper page connects and disconnects.
 
 ### 3.9 Generated types
 
@@ -543,6 +545,7 @@ Stack-specific gotchas are in the profile's P8.
 - **Hunt a flaky bug by repeating the test, not by retrying it.** Run the one test dozens of times in parallel; it reproduced a 1-in-20 hang in minutes. Add temporary logging around the failing step.
 - **Don't allow test retries in CI.** They turn a real bug into a green run marked "flaky".
 - **Before "fixing" the app for an e2e failure, check the test.** Common causes: native validation blocking submit, a key press with nothing open, a desktop-only label, data left over from another spec.
+- **Test a browser extension end to end, not just its pieces.** Playwright loads a Manifest V3 extension in headless Chromium with `chromium.launchPersistentContext("", { channel: "chromium", args: ["--disable-extensions-except=<dir>", "--load-extension=<dir>"] })`. Its id is the host of `context.serviceWorkers()[0].url()`, which opens its options page. Serve a made-up site for it to work on, so no test touches a real account.
 - **Tests own their data.** Seed users through the admin API and delete them afterwards. Tests that change app-wide settings run last and put everything back.
 - **`pgrep -f <pattern>` matches its own shell.** Use a PID file or a restart script.
 - **A field that sizes itself from a hidden copy of its text needs the same font settings on both.** Form-control resets often stop inputs inheriting things like tabular digits, so the input draws wider than its copy and clips the last character. Set them on the input explicitly, and check on Safari: Chromium's minimum input width can hide the bug.
